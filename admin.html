@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin | Oilseed Intelligence</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
+</head>
+<body id="page-admin">
+  <header class="navbar">
+    <div class="brand">
+      <span class="logo">📊</span>
+      <span>Admin Dashboard</span>
+    </div>
+    <nav>
+      <a href="index.html">Farmer App</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Overview Cards -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Overview</h2>
+      </div>
+      <div class="grid grid-3" id="admin-overview">
+        <div class="stat">
+          <div class="stat-title">Farmers Registered</div>
+          <div class="stat-value" id="stat-farmers">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Total Oilseed Acreage</div>
+          <div class="stat-value" id="stat-acreage">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-title">Avg Predicted Profit</div>
+          <div class="stat-value" id="stat-profit">₹0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Policy Analytics -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Policy Analytics</h2>
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <div id="heatmap" class="map"></div>
+        </div>
+        <div>
+          <canvas id="adoptionChart" height="200"></canvas>
+          <canvas id="altCropChart" height="200" class="mt"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Scheme Management -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Schemes Management</h2>
+      </div>
+      <div class="grid grid-2 align-start">
+        <form id="scheme-form" class="form card subtle">
+          <h3>Add / Edit Scheme</h3>
+          <label>Scheme Name
+            <input id="scheme-name" required />
+          </label>
+          <label>Objective
+            <input id="scheme-objective" required />
+          </label>
+          <label>Eligibility (comma separated)
+            <input id="scheme-eligibility" placeholder="e.g., oilseeds, >1 acre" />
+          </label>
+          <label>Benefit
+            <input id="scheme-benefit" placeholder="e.g., ₹3000/acre" />
+          </label>
+          <button type="submit" class="btn">Save</button>
+          <div class="note">Mock save: persists to localStorage and updates list.</div>
+        </form>
+        <div>
+          <ul id="scheme-admin-list" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alerts Panel -->
+    <section class="card">
+      <div class="section-head">
+        <h2>Alerts</h2>
+      </div>
+      <div id="admin-alerts" class="alert-list"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© 2025 Oilseed Intelligence Platform</span>
+  </footer>
+
+  <!-- Vendor scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <!-- App scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/schemes.js"></script>
+  <script src="js/gamification.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      const users = await DataAPI.getUsers();
+      const crops = await DataAPI.getCrops();
+      const market = await DataAPI.getMarket();
+
+      // Overview
+      document.getElementById('stat-farmers').textContent = users.length;
+      const oilseedCrops = ['Mustard','Soybean','Groundnut','Sunflower'];
+      const oilseedUsers = users.filter(u => oilseedCrops.includes(u.preference||''));
+      const acreage = oilseedUsers.reduce((s,u)=> s + (u.land_acres||0), 0);
+      document.getElementById('stat-acreage').textContent = acreage.toFixed(1) + ' acres';
+
+      const avgProfit = Analytics.avgPredictedProfit(crops, market, 'Mustard');
+      document.getElementById('stat-profit').textContent = '₹' + Math.round(avgProfit).toLocaleString();
+
+      // Heatmap (mock districts)
+      const map = L.map('heatmap').setView([23.3, 77.4], 5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OSM' }).addTo(map);
+      const regions = [
+        { name:'Jaipur', lat:26.9, lng:75.8, adoption:0.7 },
+        { name:'Indore', lat:22.7, lng:75.9, adoption:0.5 },
+        { name:'Nagpur', lat:21.1, lng:79.1, adoption:0.4 },
+        { name:'Lucknow', lat:26.8, lng:80.9, adoption:0.6 },
+      ];
+      regions.forEach(r => {
+        const color = r.adoption>0.6?'#1f8f5a': r.adoption>0.45?'#ffd166':'#ef476f';
+        L.circle([r.lat,r.lng], { radius: 40000, color, fillColor: color, fillOpacity: 0.5 }).addTo(map).bindPopup(`${r.name}<br>Oilseed adoption: ${(r.adoption*100)|0}%`);
+      });
+
+      // Trends
+      Analytics.renderAdoptionChart('adoptionChart');
+      Analytics.renderAltCropChart('altCropChart');
+
+      // Schemes admin list and form
+      await Schemes.loadAdminList('scheme-admin-list');
+      document.getElementById('scheme-form').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const scheme = {
+          name: document.getElementById('scheme-name').value,
+          objective: document.getElementById('scheme-objective').value,
+          eligibility: document.getElementById('scheme-eligibility').value.split(',').map(s=>s.trim()).filter(Boolean),
+          benefit: document.getElementById('scheme-benefit').value
+        };
+        await Schemes.saveScheme(scheme);
+        await Schemes.loadAdminList('scheme-admin-list');
+        Toastify({ text: 'Scheme saved (mock)', backgroundColor: '#1f8f5a' }).showToast();
+        e.target.reset();
+      });
+
+      // Alerts
+      const alerts = Alerts.generatePolicyAlerts(market);
+      const list = document.getElementById('admin-alerts');
+      list.innerHTML = '';
+      alerts.forEach(a=>{
+        const div = document.createElement('div');
+        div.className = `policy-alert ${a.severity}`;
+        div.textContent = `${a.region}: ${a.message}`;
+        list.appendChild(div);
+      });
+    });
+  </script>
+</body>
+</html>

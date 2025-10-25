@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oilseed Intelligence Platform</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" />
+</head>
+<body id="page-farmer">
+  <header class="navbar">
+    <div class="brand">
+      <span class="logo">🌾</span>
+      <span>Oilseed Intelligence</span>
+    </div>
+    <nav>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#analytics">Analytics</a>
+      <a href="#schemes">Schemes</a>
+      <a href="#rewards">Rewards</a>
+      <a href="#profile">Profile</a>
+      <a class="admin-link" href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Price Alerts / Ticker -->
+    <section id="dashboard" class="card">
+      <div class="section-head">
+        <h2>Real-Time Price Alerts</h2>
+        <div id="price-ticker" class="ticker"></div>
+      </div>
+      <div class="card subtle" style="margin-top:8px;">
+        <h3>Crop Suggestions <span id="suggest-loc" style="font-weight:500; color:#6b7f74; font-size:12px;"></span></h3>
+        <ul id="crop-suggestions" class="list"></ul>
+      </div>
+      <div id="price-cards" class="grid grid-3"></div>
+    </section>
+
+    <!-- Comparative Crop Economics & Simulation -->
+    <section id="analytics" class="card">
+      <div class="section-head">
+        <h2>Comparative Crop Economics</h2>
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <canvas id="costVsPriceChart" height="200"></canvas>
+        </div>
+        <div>
+          <canvas id="profitPerAcreChart" height="200"></canvas>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="grid grid-2 align-start">
+        <form id="simulation-form" class="form card subtle">
+          <h3>Profitability Simulation Tool</h3>
+          <label>Land Area (acres)
+            <input type="number" id="landArea" min="0" step="0.1" placeholder="e.g., 5" required />
+          </label>
+          <label>Expected Yield Adjustment (%)
+            <input type="number" id="yieldAdj" step="1" value="0" />
+          </label>
+          <label>Crop Choice
+            <select id="cropChoice"></select>
+          </label>
+          <button type="submit" class="btn">Simulate</button>
+        </form>
+        <div>
+          <canvas id="simulationChart" height="220"></canvas>
+          <div id="simulation-summary" class="sim-summary"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Predictive Analytics -->
+    <section id="predictive" class="card">
+      <div class="section-head">
+        <h2>Predictive Analytics</h2>
+      </div>
+      <div class="grid grid-2">
+        <div>
+          <canvas id="predictionChart" height="200"></canvas>
+        </div>
+        <div id="prediction-summary" class="sim-summary"></div>
+      </div>
+    </section>
+
+    <!-- Government Schemes -->
+    <section id="schemes" class="card">
+      <div class="section-head">
+        <h2>Government Schemes</h2>
+      </div>
+      <div class="grid grid-2 align-start">
+        <div>
+          <ul id="scheme-list" class="list"></ul>
+        </div>
+        <form id="eligibility-form" class="form card subtle">
+          <h3>Check Eligibility</h3>
+          <label>Name
+            <input type="text" id="elig-name" required />
+          </label>
+          <label>District
+            <input type="text" id="elig-district" placeholder="e.g., Jaipur" required />
+          </label>
+          <label>Land Size (acres)
+            <input type="number" id="elig-land" min="0" step="0.1" required />
+          </label>
+          <label>Crop Type
+            <select id="elig-crop"></select>
+          </label>
+          <button type="submit" class="btn">Check</button>
+          <div id="elig-result" class="sim-summary"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Map, Weather, FPOs -->
+    <section id="support" class="card">
+      <div class="section-head">
+        <h2>Risk Mitigation & Support</h2>
+      </div>
+      <div class="grid grid-3">
+        <div class="card subtle">
+          <h3>Crop Insurance</h3>
+          <p>PMFBY covers yield losses due to natural calamities. Contact district agriculture office for enrollment windows.</p>
+          <button id="insurance-info" class="btn secondary">More Info</button>
+        </div>
+        <div>
+          <div id="map" class="map"></div>
+        </div>
+        <div class="card subtle">
+          <h3>Weather & Advisory</h3>
+          <div id="weather-box" class="weather"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Gamification -->
+    <section id="rewards" class="card">
+      <div class="section-head">
+        <h2>Rewards & Progress</h2>
+      </div>
+      <div class="grid grid-2 align-center">
+        <div>
+          <div class="progress-wrap">
+            <div id="progress-bar" class="progress-bar"></div>
+          </div>
+          <div id="level-text" class="level-text">Level: Bronze Farmer</div>
+        </div>
+        <div id="reward-messages" class="rewards"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="grid grid-3 align-start">
+        <div class="card subtle">
+          <h3>Your Rewards Snapshot</h3>
+          <p><strong>Current Points:</strong> <span id="points-total">100</span></p>
+          <p><strong>Next Reward:</strong> 50 pts — Sustainable Cultivator Badge</p>
+          <div class="btn-row" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+            <button class="btn secondary" id="demo-add-10">+10 Practice Adoption</button>
+            <button class="btn secondary" id="demo-add-25">+25 Training Completed</button>
+            <button class="btn secondary" id="demo-add-50">+50 Verified Sale</button>
+          </div>
+        </div>
+        <div class="card subtle">
+          <h3>Ways to Earn Discounts</h3>
+          <ul class="list small" id="discount-tips">
+            <li>Complete soil test report upload — +20 pts</li>
+            <li>Attend district training/workshop — +25 pts</li>
+            <li>Adopt recommended input dose (log in app) — +10 pts</li>
+            <li>Verify KYC and complete farmer profile — +15 pts</li>
+            <li>Join/renew FPO membership — +20 pts</li>
+            <li>Sell produce via partner FPO once — +50 pts</li>
+            <li>Weekly crop health photo update (max 4/month) — +5 pts each</li>
+            <li>Opt into PMFBY crop insurance — +20 pts</li>
+          </ul>
+        </div>
+        <div class="card subtle">
+          <h3>Discount Tiers</h3>
+          <ul class="list small">
+            <li>50 pts — 2% off on seeds and fertilizers</li>
+            <li>150 pts — 5% off + priority agri-advisory</li>
+            <li>300 pts — 10% off + free input delivery</li>
+          </ul>
+          <p style="margin-top:8px;">Discounts auto-apply at checkout on partner stores.</p>
+        </div>
+      </div>
+
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          try {
+            if (window.Gamification) {
+              // Ensure progress renders and snapshot reflects current points
+              window.Gamification.renderProgress();
+              var pts = window.Gamification.getPoints();
+              var el = document.getElementById('points-total');
+              if (el) el.textContent = pts;
+
+              function refreshPoints() {
+                var el2 = document.getElementById('points-total');
+                if (el2) el2.textContent = window.Gamification.getPoints();
+              }
+
+              var d10 = document.getElementById('demo-add-10');
+              if (d10) d10.onclick = function(){ window.Gamification.award(10, 'Adopted recommended practice'); refreshPoints(); };
+              var d25 = document.getElementById('demo-add-25');
+              if (d25) d25.onclick = function(){ window.Gamification.award(25, 'Attended training'); refreshPoints(); };
+              var d50 = document.getElementById('demo-add-50');
+              if (d50) d50.onclick = function(){ window.Gamification.award(50, 'Verified sale via FPO'); refreshPoints(); };
+            }
+          } catch (e) {
+            // no-op: demo helpers are optional
+          }
+        });
+      </script>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span> 2025 Oilseed Intelligence Platform</span>
+  </footer>
+
+  <!-- Vendor scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+  <!-- App scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/alerts.js"></script>
+  <script src="js/schemes.js"></script>
+  <script src="js/gamification.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

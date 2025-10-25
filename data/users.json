@@ -1,0 +1,7 @@
+[
+  { "id": 1, "name": "Ramesh", "district": "Jaipur", "land_acres": 4.5, "preference": "Mustard" },
+  { "id": 2, "name": "Sita", "district": "Indore", "land_acres": 3.0, "preference": "Soybean" },
+  { "id": 3, "name": "Kiran", "district": "Nagpur", "land_acres": 6.2, "preference": "Paddy" },
+  { "id": 4, "name": "Amar", "district": "Lucknow", "land_acres": 2.0, "preference": "Groundnut" },
+  { "id": 5, "name": "Radha", "district": "Jaipur", "land_acres": 1.8, "preference": "Sunflower" }
+]

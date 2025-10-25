@@ -1,0 +1,10 @@
+[
+  { "crop": "Mustard", "avg_price": 5500, "cost_per_acre": 3200, "yield_per_acre": 12 },
+  { "crop": "Soybean", "avg_price": 5800, "cost_per_acre": 3400, "yield_per_acre": 10 },
+  { "crop": "Groundnut", "avg_price": 6200, "cost_per_acre": 3600, "yield_per_acre": 9 },
+  { "crop": "Sunflower", "avg_price": 5400, "cost_per_acre": 3300, "yield_per_acre": 11 },
+  { "crop": "Sesame", "avg_price": 7000, "cost_per_acre": 3800, "yield_per_acre": 7 },
+  { "crop": "Paddy", "avg_price": 2200, "cost_per_acre": 2500, "yield_per_acre": 28 },
+  { "crop": "Maize", "avg_price": 1850, "cost_per_acre": 2100, "yield_per_acre": 22 },
+  { "crop": "Sugarcane", "avg_price": 315, "cost_per_acre": 42000, "yield_per_acre": 350 } 
+]

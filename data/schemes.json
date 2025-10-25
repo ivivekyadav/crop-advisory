@@ -1,0 +1,14 @@
+[
+  {
+    "name": "NMEO-OS",
+    "objective": "Boost oilseed productivity and reduce import dependence.",
+    "eligibility": ["oilseeds", ">=1 acre"],
+    "benefit": "Input support and technical advisory"
+  },
+  {
+    "name": "Soil Health Card",
+    "objective": "Promote balanced nutrient management.",
+    "eligibility": ["all farmers"],
+    "benefit": "Free soil testing and recommendations"
+  }
+]

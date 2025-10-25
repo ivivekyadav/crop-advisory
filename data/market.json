@@ -1,0 +1,19 @@
+[
+  { "crop": "Mustard", "month": "June", "price": 5200 },
+  { "crop": "Mustard", "month": "July", "price": 5350 },
+  { "crop": "Mustard", "month": "August", "price": 5450 },
+  { "crop": "Mustard", "month": "September", "price": 5500 },
+  { "crop": "Mustard", "month": "October", "price": 5600 },
+
+  { "crop": "Soybean", "month": "June", "price": 5600 },
+  { "crop": "Soybean", "month": "July", "price": 5650 },
+  { "crop": "Soybean", "month": "August", "price": 5750 },
+  { "crop": "Soybean", "month": "September", "price": 5850 },
+  { "crop": "Soybean", "month": "October", "price": 5800 },
+
+  { "crop": "Paddy", "month": "September", "price": 2200 },
+  { "crop": "Paddy", "month": "October", "price": 2300 },
+
+  { "crop": "Maize", "month": "September", "price": 1800 },
+  { "crop": "Maize", "month": "October", "price": 1850 }
+]
